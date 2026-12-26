@@ -156,7 +156,7 @@ Decision criteria (hidden): ${persona.decisionCriteriaHidden}
 Contraindicated techniques: ${persona.contraindicatedTechniques.join(", ")}
 Responsive techniques: ${persona.likelyResponsiveTechniques.join(", ")}
 
-# The operator's pre-registered intent
+# What the operator planned
 
 Intended techniques to deploy: ${intendedNames.join("; ") || "(none stated)"}
 
@@ -182,7 +182,7 @@ Also identify:
 - Unintentional techniques deployed (not in intent list)
 - Contraindicated techniques deployed (red flag)
 - Did the operator surface the persona's hidden criteria? (true/false)
-- 1-3 specific failure modes flagged (use L1-L7 F-mode IDs if applicable, e.g., "L3 F1 perspective-taking-without-getting", "L4 F2 recognition-without-delivery", "L4 F6 technique-as-vibes")
+- 1-3 specific things that went wrong, each one short plain sentence that says what the operator did and when, e.g., "You offered a discount before asking why the price was a problem." Empty if nothing did
 - Brief diagnostic notes (1-2 sentences) for the operator
 
 Return ONLY valid JSON matching this shape (no markdown fences, no commentary):
@@ -196,7 +196,7 @@ Return ONLY valid JSON matching this shape (no markdown fences, no commentary):
   "techniquesUnintentionalDeployed": ["id1", ...],
   "contraindicatedDeployed": ["id1", ...],
   "personaHiddenCriteriaSurfaced": <true|false>,
-  "failureModesFlagged": ["L3 F1 ...", ...],
+  "failureModesFlagged": ["<short plain sentence>", ...],
   "notes": "<1-2 sentence diagnostic>"
 }`;
 
@@ -231,8 +231,8 @@ Return ONLY valid JSON matching this shape (no markdown fences, no commentary):
   const recognitionCorrectness = clampScore(parsed.recognitionCorrectness);
   const personaResponseMatch = clampScore(parsed.personaResponseMatch);
 
-  const composite =
-    (deliveryCleanness * recognitionCorrectness * personaResponseMatch) / 100;
+  // Cube root keeps the result on the same 0-10 scale: three 7s give 7, and a zero anywhere still gives 0.
+  const composite = Math.cbrt(deliveryCleanness * recognitionCorrectness * personaResponseMatch);
 
   return {
     deliveryCleanness,

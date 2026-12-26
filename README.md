@@ -4,7 +4,7 @@ Chess.com, but for sales conversations. You practice on puzzles, then play full 
 
 A puzzle drops you into one moment of a sales call. The buyer has just said something hard, and you have 30 seconds to pick a reply. There are 20 of them, with a new one featured each day, and they run without an account or an API key.
 
-Full games need your own Anthropic key. You type whatever you like to one of 15 buyers, from a skeptical CFO to a union negotiator, and Claude answers in character. A bar on the side moves as the conversation turns. Afterwards you get a review that marks your best move and your worst one. My estimate is about $0.50 a game.
+Full games need your own Anthropic key. You type whatever you like to one of 15 buyers, from a skeptical CFO to a union negotiator, and Claude answers in character. A bar on the side moves as the conversation turns. Each buyer gives you one reason and decides on another. The review starts with the reason that mattered and whether you found it, then goes through your moves. My estimate is about $0.50 a game.
 
 You can also read five annotated sales conversations, written in the style of well-known sellers and negotiators. Those are invented, not real transcripts.
 

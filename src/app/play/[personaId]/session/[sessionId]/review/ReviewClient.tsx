@@ -218,18 +218,38 @@ export default function ReviewClient({
         )}
       </div>
 
+      {/* ─── What decided it ─────────────────────────────────────────── */}
+      <div className="panel" style={{ padding: 20, marginBottom: 24 }}>
+        <h2 style={{ fontSize: 18, fontWeight: 800, marginBottom: 14 }}>What decided it</h2>
+        <p style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 4 }}>The reasons they gave</p>
+        <p style={{ fontSize: 15, color: "var(--text-secondary)", lineHeight: 1.5, marginBottom: 14 }}>
+          {personaSpec.decisionCriteriaStated}
+        </p>
+        <p style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 4 }}>The reason that mattered</p>
+        <p style={{ fontSize: 17, color: "var(--text-primary)", fontWeight: 600, lineHeight: 1.5 }}>
+          {personaCriteriaHidden}
+        </p>
+        <p style={{ fontSize: 14, marginTop: 8, color: sc.personaHiddenCriteriaSurfaced ? "var(--brand-green-600)" : "var(--warning)" }}>
+          {sc.personaHiddenCriteriaSurfaced
+            ? "You got them to say it."
+            : "You didn\u2019t find this. Next time, plan a question that would bring it out."}
+        </p>
+        <p style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 14, marginBottom: 4 }}>What they were holding back</p>
+        <p style={{ fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.5 }}>{personaHiddenCurveBall.replace(/the operator's/gi, "your").replace(/the operator/gi, "you")}</p>
+      </div>
+
       {/* ─── Top metric row ────────────────────────────────────────────── */}
-      <div className="grid gap-3 mb-8" style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
-        <Metric label="Composite" value={sc.composite.toFixed(1)} max="10" accent="brand" />
+      <div className="grid gap-3 mb-8" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))" }}>
+        <Metric label="Overall" value={sc.composite.toFixed(1)} max="10" accent="brand" />
         <Metric label="Delivery" value={sc.deliveryCleanness.toFixed(1)} max="10" />
-        <Metric label="Recognition" value={sc.recognitionCorrectness.toFixed(1)} max="10" />
-        <Metric label="Persona-match" value={sc.personaResponseMatch.toFixed(1)} max="10" />
+        <Metric label="Timing" value={sc.recognitionCorrectness.toFixed(1)} max="10" />
+        <Metric label="Fit with this buyer" value={sc.personaResponseMatch.toFixed(1)} max="10" />
       </div>
 
       {/* ─── Eval curve chart ─────────────────────────────────────────── */}
       <div className="panel" style={{ padding: 20, marginBottom: 24 }}>
         <p style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700, marginBottom: 12 }}>
-          Eval curve · final {finalEval >= 0 ? "+" : ""}{finalEval.toFixed(2)}
+          How the conversation went · final {finalEval >= 0 ? "+" : ""}{finalEval.toFixed(2)}
         </p>
         <EvalCurve points={evalCurve.map((p) => ({ x: p.turnIndex, y: p.value, role: p.role }))} />
         <p style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 8 }}>
@@ -241,13 +261,13 @@ export default function ReviewClient({
       <div className="panel" style={{ padding: 0, marginBottom: 24 }}>
         <div style={{ padding: 16, borderBottom: "1px solid var(--border)" }}>
           <p style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700 }}>
-            Your moves · annotated
+            Your moves, one by one
           </p>
         </div>
         <div>
           {operatorPoints.length === 0 && (
             <p style={{ padding: 16, color: "var(--text-faint)", fontSize: 13, fontStyle: "italic" }}>
-              No operator moves to analyze.
+              You didn't say anything this time.
             </p>
           )}
           {operatorPoints.map((p, idx) => {
@@ -296,10 +316,10 @@ export default function ReviewClient({
       {worstBlunder && alternatives.length > 0 && (
         <div className="panel" style={{ padding: 20, marginBottom: 24 }}>
           <p style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--danger)", fontWeight: 700, marginBottom: 8 }}>
-            Engine recommends · move #{operatorPoints.findIndex((p) => p.turnIndex === worstBlunder.turnIndex) + 1}
+            Your worst move was #{operatorPoints.findIndex((p) => p.turnIndex === worstBlunder.turnIndex) + 1}
           </p>
           <p style={{ fontSize: 13, color: "var(--text-secondary)", marginBottom: 16, lineHeight: 1.5 }}>
-            Your move ({worstBlunder.label}) lost <strong style={{ color: "var(--danger)" }}>{worstBlunder.delta.toFixed(2)}</strong>. Engine considered these alternatives:
+            Your move ({worstBlunder.label}) lost <strong style={{ color: "var(--danger)" }}>{worstBlunder.delta.toFixed(2)}</strong>. These might have worked better:
           </p>
           <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))" }}>
             {alternatives.map((alt) => (
@@ -318,16 +338,16 @@ export default function ReviewClient({
 
       {/* ─── Scorecard rails ──────────────────────────────────────────── */}
       <div className="grid gap-4 mb-8" style={{ gridTemplateColumns: "1fr 1fr" }}>
-        <ScorePanel title="Observed deployed" items={sc.techniquesObservedDeployed.map(techName)} empty="No Atlas techniques tagged." />
-        <ScorePanel title="Intended, not deployed" items={sc.techniquesIntendedNotDeployed.map(techName)} empty="Every intended technique fired." muted />
-        <ScorePanel title="Unintentional drift" items={sc.techniquesUnintentionalDeployed.map(techName)} empty="No drift — what fired was intended." accent="warning" />
-        <ScorePanel title="Contraindicated · red flag" items={sc.contraindicatedDeployed.map(techName)} empty="No contraindicated technique fired." accent="danger" />
+        <ScorePanel title="Techniques you used" items={sc.techniquesObservedDeployed.map(techName)} empty="None spotted." />
+        <ScorePanel title="Planned but not used" items={sc.techniquesIntendedNotDeployed.map(techName)} empty="You used everything you planned." muted />
+        <ScorePanel title="Used without planning to" items={sc.techniquesUnintentionalDeployed.map(techName)} empty="Nothing you hadn't planned." accent="warning" />
+        <ScorePanel title="Backfires with this buyer" items={sc.contraindicatedDeployed.map(techName)} empty="You avoided these." accent="danger" />
       </div>
 
       {sc.failureModesFlagged.length > 0 && (
         <div className="panel" style={{ padding: 20, marginBottom: 24 }}>
           <p style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700, marginBottom: 8 }}>
-            Failure modes flagged
+            What went wrong
           </p>
           <ul style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13, color: "var(--text-secondary)" }}>
             {sc.failureModesFlagged.map((m, i) => <li key={i}>· {m}</li>)}
@@ -337,40 +357,18 @@ export default function ReviewClient({
 
       <div className="panel" style={{ padding: 20, marginBottom: 24 }}>
         <p style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--brand-green-600)", fontWeight: 700, marginBottom: 8 }}>
-          Reviewer notes
+          Notes from the AI reviewer
         </p>
         <p style={{ fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.6 }}>
           {sc.notes}
         </p>
       </div>
 
-      {/* ─── The buyer's hidden cards ─────────────────────────────────── */}
-      <div className="panel" style={{ padding: 20, marginBottom: 24 }}>
-        <p style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700, marginBottom: 16 }}>
-          The buyer&apos;s hidden cards · revealed
-        </p>
-        <div style={{ marginBottom: 16 }}>
-          <p style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 6 }}>
-            What actually decided their buy
-          </p>
-          <p style={{ fontSize: 14, color: "var(--text-primary)", fontStyle: "italic" }}>
-            {personaCriteriaHidden}
-          </p>
-          <p style={{ fontSize: 12, marginTop: 6, color: sc.personaHiddenCriteriaSurfaced ? "var(--brand-green-600)" : "var(--text-faint)" }}>
-            {sc.personaHiddenCriteriaSurfaced ? "✓ You surfaced this in the game." : "✗ Not surfaced. Earn it via elicitation next time."}
-          </p>
-        </div>
-        <div>
-          <p style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 6 }}>Curve ball</p>
-          <p style={{ fontSize: 13, color: "var(--text-secondary)", lineHeight: 1.5 }}>{personaHiddenCurveBall}</p>
-        </div>
-      </div>
-
       {/* ─── Reference rail ────────────────────────────────────────────── */}
       <div className="grid gap-4 mb-8" style={{ gridTemplateColumns: "1fr 1fr" }}>
         <div className="panel-rail" style={{ padding: 16 }}>
           <p style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--danger)", fontWeight: 700, marginBottom: 8 }}>
-            Contraindicated against this opponent
+            What backfires with this buyer
           </p>
           <ul style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.7 }}>
             {contraindicated.map((id) => <li key={id}>· {techName(id)}</li>)}
@@ -378,7 +376,7 @@ export default function ReviewClient({
         </div>
         <div className="panel-rail" style={{ padding: 16 }}>
           <p style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--brand-green-600)", fontWeight: 700, marginBottom: 8 }}>
-            Responsive — when delivered well
+            What tends to work with them
           </p>
           <ul style={{ fontSize: 12, color: "var(--text-secondary)", lineHeight: 1.7 }}>
             {responsive.map((id) => <li key={id}>· {techName(id)}</li>)}

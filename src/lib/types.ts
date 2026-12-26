@@ -95,7 +95,7 @@ export interface SessionTurn {
 export interface Session {
   id: string;
   personaId: string;
-  intendedTechniques: string[]; // operator's pre-registered intent
+  intendedTechniques: string[]; // what the operator planned to use
   turns: SessionTurn[];
   startedAt: number;
   endedAt?: number;
@@ -111,12 +111,12 @@ export interface Scorecard {
   deliveryCleanness: number; // 0-10
   recognitionCorrectness: number; // 0-10
   personaResponseMatch: number; // 0-10
-  composite: number; // product / 100
+  composite: number; // cube root of the product of the three scores, 0-10
   techniquesObservedDeployed: string[];
   techniquesIntendedNotDeployed: string[];
   techniquesUnintentionalDeployed: string[];
   contraindicatedDeployed: string[]; // red flag if any
   personaHiddenCriteriaSurfaced: boolean;
   notes: string;
-  failureModesFlagged: string[]; // L1-L7 failure mode IDs
+  failureModesFlagged: string[]; // short plain sentences
 }
