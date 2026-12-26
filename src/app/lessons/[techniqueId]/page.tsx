@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getTechnique, TECHNIQUES, ATLAS_VERDICT_LABEL, FOLKLORE_RISK_LABEL } from "@/lib/techniques";
+import { EVIDENCE } from "@/lib/evidence";
+import { PERSONAS } from "@/lib/personas";
 import { PUZZLES } from "@/lib/puzzle-library";
 import { TRANSCRIPTS } from "@/lib/transcripts";
 import { MASTER_GAMES } from "@/lib/master-games";
@@ -18,6 +20,12 @@ export default async function LessonDetail({ params }: Params) {
   const { techniqueId } = await params;
   const technique = getTechnique(techniqueId);
   if (!technique) notFound();
+
+  // Which practice buyers this move works on (ported from the atlas project).
+  const buyers = [
+    { title: "Backfires with", tone: "#F0857D", list: PERSONAS.filter((p) => p.contraindicatedTechniques.includes(technique.id)) },
+    { title: "Lands with", tone: "var(--brand-green-600)", list: PERSONAS.filter((p) => p.likelyResponsiveTechniques.includes(technique.id)) },
+  ].filter((b) => b.list.length > 0);
 
   // Find related items via existing cross-references.
   const relatedPuzzles = PUZZLES.filter((p) =>
@@ -59,6 +67,12 @@ export default async function LessonDetail({ params }: Params) {
         <p style={{ fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.6 }}>
           {technique.mechanism}
         </p>
+        {EVIDENCE[technique.id] && (
+          <p style={{ fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.6, marginTop: 12 }}>
+            <strong>Does it work?</strong> {EVIDENCE[technique.id].text}{" "}
+            <a href={EVIDENCE[technique.id].source} style={{ textDecoration: "underline" }}>Study</a>
+          </p>
+        )}
       </div>
 
       <div className="grid gap-3 mb-6" style={{ gridTemplateColumns: "1fr 1fr" }}>
@@ -88,6 +102,22 @@ export default async function LessonDetail({ params }: Params) {
           {technique.canonicalSource}
         </p>
       </div>
+
+      {buyers.length > 0 && (
+        <section style={{ marginBottom: 24 }}>
+          <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
+            {buyers.map((b) => (
+              <div key={b.title} className="tile" style={{ padding: 14 }}>
+                <p style={{ fontSize: 11, letterSpacing: "0.08em", textTransform: "uppercase", color: b.tone, fontWeight: 700, marginBottom: 6 }}>{b.title}</p>
+                {b.list.map((p) => (
+                  <Link key={p.id} href={`/play/${p.id}`} style={{ display: "block", fontSize: 13, lineHeight: 1.5, padding: "3px 0" }}>{p.role}</Link>
+                ))}
+              </div>
+            ))}
+          </div>
+          <p style={{ marginTop: 8, fontSize: 12, color: "var(--text-faint)" }}>How these made-up buyers are written to react. It isn&apos;t research.</p>
+        </section>
+      )}
 
       {/* Drill this technique CTA */}
       {relatedPuzzles.length > 0 && (

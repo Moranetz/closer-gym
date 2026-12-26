@@ -18,12 +18,12 @@ A sparring app for sales conversations, modeled after chess.com. Solve daily puz
 - **Puzzle ELO + streak** — local Glicko-2, separate rating from games
 - **Master games** archive (v0.2)
 - **Lessons** tree (v0.2)
-- **Local detector** — regex-based Atlas-tagger, ~70% accuracy, runs in-browser
+- **Local detector** — matches word patterns, runs in the browser
 
 ### Pro — bring your own Anthropic key
 - **Full bot ladder** — 15 adversarial buyer personas, ELO 1200–2400
 - **Free-text play** — open conversation (no multiple choice), Claude responds in character
-- **Live LLM detector** — ~85% tagging accuracy per turn
+- **Live LLM detector** — tags each turn with a language model
 - **Upload your real calls** to Analysis (audio → STT → tagged transcript → engine report)
 - **LLM-graded scorecard** at end of session
 - Cost: ~$0.50/game on your Anthropic API
@@ -106,7 +106,7 @@ Rating is meaningless until earned — no self-report, no quiz.
 ## Honest limits · v0.1
 
 - **LLM-driven persona ≠ real buyer** (Pro).
-- **Local detector is regex-based** (~70% accuracy vs LLM detector's ~85%). Some operator turns will be tagged "neutral" when a human would tag them.
+- **Local detector is regex-based**. Nobody has measured how often it or the live detector is right. Some operator turns will be tagged "neutral" when a human would tag them.
 - **Eval function v1 is heuristic** — calibrated against Atlas literature, not learned from win/loss labels.
 - **Local-only persistence.** Sessions and ratings live in `localStorage`.
 

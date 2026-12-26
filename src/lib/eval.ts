@@ -8,11 +8,12 @@
 //          persona.contraindicatedTechniques / .likelyResponsiveTechniques.
 //
 // This is calibrated against the Atlas literature (low folklore-risk +
-// well-studied techniques weighted heavier; replication-failed weighted near zero).
+// techniques that studies support weighted heavier). "Well-studied" only counts papers, so it earns nothing here.
 // v2 will train on labeled win/loss data from sales-instrument.
 
 import type { Persona, SessionTurn } from "./types";
 import { TECHNIQUES, getTechnique } from "./techniques";
+import { EVIDENCE } from "./evidence";
 
 /** Eval state evolves across the game. Internal — not shown to the player during live play. */
 export interface EvalState {
@@ -66,12 +67,21 @@ export function scoreOperatorMove(opts: ScoreOptions): ScoreResult {
     .map((id) => getTechnique(id))
     .filter((t): t is NonNullable<typeof t> => Boolean(t));
 
-  const techWeight = (verdict: string, folklore: string) => {
+  // Penalties don't use the evidence. Weak support shouldn't make a wrong move cheaper.
+  const misuseWeight = (verdict: string, folklore: string) => {
+    const study: Record<string, number> = { "well-studied": 1.15, "partially-studied": 0.85, "untested-in-database": 0.65, "replication-failed": 0.25 };
+    const risk: Record<string, number> = { low: 1.05, "medium-high": 0.65, high: 0.4 };
+    return (study[verdict] ?? 1) * (risk[folklore] ?? 1);
+  };
+
+  const techWeight = (id: string, verdict: string, folklore: string) => {
     let w = 1.0;
-    if (verdict === "well-studied") w *= 1.15;
-    else if (verdict === "partially-studied") w *= 0.85;
-    else if (verdict === "untested-in-database") w *= 0.65;
-    else if (verdict === "replication-failed") w *= 0.25;
+    const support = EVIDENCE[id]?.support;
+    if (verdict === "replication-failed") w *= 0.25;
+    else if (support === "good") w *= 1.15;
+    else if (support === "some") w *= 0.85;
+    else if (support === "none" || verdict === "untested-in-database") w *= 0.65;
+    else w *= 0.75; // studied, but nobody has read up on whether it works yet
     if (folklore === "low") w *= 1.05;
     else if (folklore === "medium-high") w *= 0.65;
     else if (folklore === "high") w *= 0.4;
@@ -79,15 +89,15 @@ export function scoreOperatorMove(opts: ScoreOptions): ScoreResult {
   };
 
   for (const t of techs) {
-    const w = techWeight(t.atlasVerdict, t.folkloreRisk);
+    const w = techWeight(t.id, t.atlasVerdict, t.folkloreRisk);
     if (persona.contraindicatedTechniques.includes(t.id)) {
-      delta -= 0.55 * w;
+      delta -= 0.55 * misuseWeight(t.atlasVerdict, t.folkloreRisk);
       reasons.push(`${t.name} contraindicated vs this persona`);
     } else if (persona.likelyResponsiveTechniques.includes(t.id)) {
       delta += 0.45 * w;
       reasons.push(`${t.name} responsive on this persona`);
     } else {
-      // Neutral technique: small positive if it's a well-studied core, near-zero otherwise.
+      // Neutral technique: small positive if studies support it, near-zero otherwise.
       delta += 0.12 * w;
     }
   }
@@ -282,7 +292,7 @@ export function moveLabelFromTechniques(techniqueIds: string[]): string {
 
 /**
  * Get top-K techniques the engine recommends in a position. Heuristic:
- * pick the persona's responsive list, weighted by Atlas verdict, exclude any
+ * pick the persona's responsive list, weighted by how well studies support it, exclude any
  * the operator has already over-used this game.
  */
 export function recommendNextMove(
@@ -294,8 +304,9 @@ export function recommendNextMove(
     const t = getTechnique(id);
     if (!t) return null;
     let score = 0;
-    if (t.atlasVerdict === "well-studied") score += 2;
-    if (t.atlasVerdict === "partially-studied") score += 1;
+    const support = EVIDENCE[id]?.support;
+    if (support === "good") score += 2;
+    if (support === "some") score += 1;
     if (t.folkloreRisk === "low") score += 1;
     if (alreadyUsed.includes(id)) score -= 1.5;
     return { id, name: t.name, score, reason: t.mechanism.split(";")[0] };

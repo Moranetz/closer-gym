@@ -191,7 +191,7 @@ export default function Lessons() {
       )}
 
       <p style={{ marginTop: 32, fontSize: 12, color: "var(--text-faint)", lineHeight: 1.55, maxWidth: 720 }}>
-        Verdict is a meta-analytic call: <strong>well-studied</strong> means multiple replications across contexts; <strong>partial</strong> means lab evidence with weak field replication; <strong>untested</strong> means folklore-only; <strong>replication-failed</strong> means published failures of the canonical study. Folklore-risk is the gap between practitioner reputation and empirical support.
+        Verdict says how much research the Closing Evidence Atlas found, judged from titles and abstracts. It doesn&apos;t say whether the technique works. <strong>Well-studied</strong> and <strong>partially-studied</strong> mean at least one likely study; anything with one to four is marked partial. <strong>Untested</strong> means two searches found no direct test. <strong>Replication-failed</strong> means there are published concerns about the original study. Folklore-risk is our own estimate of how far a technique&apos;s reputation runs ahead of its evidence.
       </p>
     </div>
   );
