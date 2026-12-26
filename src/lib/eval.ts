@@ -7,7 +7,7 @@
 // Method: hand-tuned heuristics keyed off Atlas technique IDs ×
 //          persona.contraindicatedTechniques / .likelyResponsiveTechniques.
 //
-// This is calibrated against the Atlas literature (low folklore-risk +
+// The weights are hand-picked, loosely following the Atlas (low folklore-risk +
 // techniques that studies support weighted heavier). "Well-studied" only counts papers, so it earns nothing here.
 // v2 will train on labeled win/loss data from sales-instrument.
 

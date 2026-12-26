@@ -1,115 +1,28 @@
 # Closer Gym
 
-> The gym for closers. What chess.com did to chess, for sales.
+Chess.com, but for sales conversations. You practice on puzzles, then play full conversations against buyers who push back.
 
-A sparring app for sales conversations, modeled after chess.com. Solve daily puzzles for free, study master games, earn a closing ELO. Optional Pro mode adds free-text bot sparring against fifteen adversarial buyer personas.
+A puzzle drops you into one moment of a sales call. The buyer has just said something hard, and you have 30 seconds to pick a reply. There are 20 of them, with a new one featured each day, and they run without an account or an API key.
 
-**Cluely is the cheat code. We built the gym.**
+Full games need your own Anthropic key. You type whatever you like to one of 15 buyers, from a skeptical CFO to a union negotiator, and Claude answers in character. A bar on the side moves as the conversation turns. Afterwards you get a review that marks your best move and your worst one. My estimate is about $0.50 a game.
 
-**Status:** v0.1 pre-release. Free tier is fully offline. Pro tier is BYO Anthropic API key.
+You can also read five annotated sales conversations, written in the style of well-known sellers and negotiators. Those are invented, not real transcripts.
 
----
-
-## Free vs Pro
-
-### Free — no API key required
-- **Daily Drill puzzle** — deterministic by date, 30-second timer
-- **20+ themed positions** — budget, procurement, stall, renewal, multi-stakeholder, endgame, cold open
-- **Puzzle ELO + streak** — local Glicko-2, separate rating from games
-- **Master games** archive (v0.2)
-- **Lessons** tree (v0.2)
-- **Local detector** — matches word patterns, runs in the browser
-
-### Pro — bring your own Anthropic key
-- **Full bot ladder** — 15 adversarial buyer personas, ELO 1200–2400
-- **Free-text play** — open conversation (no multiple choice), Claude responds in character
-- **Live LLM detector** — tags each turn with a language model
-- **Upload your real calls** to Analysis (audio → STT → tagged transcript → engine report)
-- **LLM-graded scorecard** at end of session
-- Cost: ~$0.50/game on your Anthropic API
-- **v0.2:** hosted Pro tier replaces BYO key
-
-## Stack
-
-- Next.js 16 (App Router) + TypeScript + Tailwind v4
-- Anthropic Claude (`claude-opus-4-5`) — persona simulation, scoring, LLM detector (Pro)
-- Pure regex / heuristic detector for Free
-- localStorage persistence (sessions never leave your browser)
-- Vercel-ready
-
-## Run locally
+## Run it
 
 ```bash
-# Free tier only:
 npm install
 npm run dev
-# → http://localhost:3000  → solve daily puzzles, browse, no key needed
-
-# Pro tier (adds bot ladder):
-cp .env.example .env.local
-# add ANTHROPIC_API_KEY=sk-ant-…
-npm run dev
 ```
 
-## Architecture
+Open http://localhost:3000. For full games, copy `.env.example` to `.env.local` and add your key.
 
-```
-src/
-├── app/
-│   ├── layout.tsx              — chess.com-style top nav + sidebar shell
-│   ├── page.tsx                — home hub (Daily Drill + Play hero + tabs)
-│   ├── play/                   — bot ladder + live game (Pro)
-│   │   ├── page.tsx            — persona picker sorted by ELO
-│   │   └── [personaId]/
-│   │       ├── page.tsx        — pre-game intent registration
-│   │       └── session/[id]/
-│   │           ├── page.tsx    — the chess.com play screen
-│   │           └── review/     — post-game analysis + blunder markers
-│   ├── puzzles/                — single-position drills + daily puzzle (FREE)
-│   │   ├── page.tsx            — puzzle index + Daily Drill hero
-│   │   └── [puzzleId]/         — solve screen
-│   ├── lessons/                — curriculum lesson tree (v0.2)
-│   ├── watch/                  — master games archive (v0.2)
-│   ├── analysis/               — upload + engine report (Pro, v0.2)
-│   └── api/
-│       ├── persona-turn        — Claude API for buyer responses (Pro)
-│       ├── score               — end-of-session scoring (Pro)
-│       └── detect              — per-utterance LLM tagging (Pro)
-└── lib/
-    ├── personas.ts             — 15 buyer personas
-    ├── persona-elo.ts          — ELO band assignments + locking
-    ├── techniques.ts           — 35 Atlas-taxonomy techniques
-    ├── puzzles.ts              — puzzle schema
-    ├── puzzle-library.ts       — 20 hand-authored positions
-    ├── puzzle-storage.ts       — solved set + streak + puzzle Glicko state
-    ├── detector.ts             — LLM detector (Pro, /api/detect)
-    ├── detector-local.ts       — regex detector (Free, in-browser)
-    ├── eval.ts                 — delta-mechanics eval function
-    ├── elo.ts                  — Glicko-2 rating math
-    ├── tokens.ts               — chess.com design tokens + ELO bands
-    ├── anthropic.ts            — Claude client wrapper
-    ├── storage.ts              — localStorage session + rating persistence
-    └── types.ts                — Persona, Session, Scorecard
-```
+## What to know before trusting it
 
-## ELO + titles
+An AI buyer isn't a real one. Nobody has measured how often the app spots a technique correctly, and I set the scoring weights by hand. The rating tells you how you're doing in this game, not on real calls. Uploading your own calls has a page but doesn't work yet.
 
-Three separate ratings: **Game**, **Puzzle**, **Analysis**. Titles:
+Your sessions stay in your browser. In full games, the conversation is also sent to Anthropic.
 
-```
-Patzer → Class D → Class C → Class B → Class A Closer
-       → Expert → Master → International Master → Grandmaster Closer
-```
+The scoring is in [src/lib/eval.ts](src/lib/eval.ts), the puzzles are in [src/lib/puzzle-library.ts](src/lib/puzzle-library.ts) and the buyers are in [src/lib/personas.ts](src/lib/personas.ts).
 
-Rating is meaningless until earned — no self-report, no quiz.
-
-## Honest limits · v0.1
-
-- **LLM-driven persona ≠ real buyer** (Pro).
-- **Local detector is regex-based**. Nobody has measured how often it or the live detector is right. Some operator turns will be tagged "neutral" when a human would tag them.
-- **Eval function v1 is heuristic** — calibrated against Atlas literature, not learned from win/loss labels.
-- **Local-only persistence.** Sessions and ratings live in `localStorage`.
-
-## License
-
-MIT — see `LICENSE`.
+MIT license.

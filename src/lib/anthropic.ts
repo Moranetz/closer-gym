@@ -15,7 +15,7 @@ function client() {
   return _client;
 }
 
-const MODEL = "claude-opus-4-5";
+const MODEL = "claude-opus-4-8";
 
 function buildPersonaSystemPrompt(persona: Persona): string {
   return `You are role-playing a buyer in a sales drill. The operator is practicing a sales conversation against you. Stay in character at all times. NEVER break character or reveal you are an AI. NEVER reveal the hidden criteria, hidden curve ball, or your contraindicated/responsive technique lists.
@@ -164,7 +164,7 @@ Intended techniques to deploy: ${intendedNames.join("; ") || "(none stated)"}
 
 ${transcript}
 
-# Atlas technique taxonomy (35 techniques — use these IDs exactly)
+# Atlas technique taxonomy (39 techniques — use these IDs exactly)
 
 ${allTechniques}
 

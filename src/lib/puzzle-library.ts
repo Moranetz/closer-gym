@@ -6,7 +6,7 @@
 // English sentence sounds best." Authored dialogue introduces simulation tells;
 // notation removes that surface entirely and tests the actual cognitive skill.
 //
-// Each puzzle points to a real sourced transcript (transcripts.ts) so the user
+// Each puzzle points to a sourced excerpt (transcripts.ts) so the user
 // can tap "Read Full Transcript" post-solve to see how the move type plays out
 // in a recognized practitioner's actual conversation.
 //

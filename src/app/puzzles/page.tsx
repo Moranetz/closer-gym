@@ -79,7 +79,7 @@ export default function PuzzlesIndex() {
       </div>
 
       <p style={{ marginTop: 40, fontSize: 12, color: "var(--text-faint)", lineHeight: 1.55, maxWidth: 720 }}>
-        20 seed positions hand-authored against the Atlas literature. Adaptive difficulty + Puzzle Rush + community submissions roll out with v0.2. Solving is fully offline — no API key required.
+        20 seed positions written for this app. Adaptive difficulty + Puzzle Rush + community submissions roll out with v0.2. Solving is fully offline — no API key required.
       </p>
     </div>
   );

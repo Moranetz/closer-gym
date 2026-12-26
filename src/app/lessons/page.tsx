@@ -91,7 +91,7 @@ export default function Lessons() {
       <div className="flex items-baseline gap-4 mb-3 flex-wrap">
         <h1 style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.02em" }}>Lessons · Atlas</h1>
         <p style={{ fontSize: 13, color: "var(--text-muted)" }}>
-          35 techniques, source-cited and verdict-tagged
+          {TECHNIQUES.length} techniques, source-cited and verdict-tagged
         </p>
       </div>
       <p style={{ fontSize: 14, color: "var(--text-secondary)", marginBottom: 20, maxWidth: 720, lineHeight: 1.55 }}>
@@ -122,7 +122,7 @@ export default function Lessons() {
       {encountered.size > 0 && (
         <p style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 24, display: "flex", alignItems: "center", gap: 8 }}>
           <span style={{ color: "var(--brand-green-600)", fontSize: 13 }}>✓</span>
-          {encountered.size} of 35 techniques encountered via puzzle solves
+          {encountered.size} of {TECHNIQUES.length} techniques encountered via puzzle solves
         </p>
       )}
 

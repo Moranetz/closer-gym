@@ -48,8 +48,8 @@ export default function About() {
               <li>✓ Daily Drill puzzle</li>
               <li>✓ 20+ themed positions</li>
               <li>✓ Puzzle ELO + streak</li>
-              <li>✓ Lessons (v0.2)</li>
-              <li>✓ Master games (v0.2)</li>
+              <li>✓ Lessons</li>
+              <li>✓ Master games</li>
               <li>✓ Local detector (regex-based)</li>
             </ul>
           </div>
@@ -100,7 +100,7 @@ export default function About() {
           Honest limits · v0.1
         </p>
         <p style={{ fontSize: 13, color: "var(--text-muted)", lineHeight: 1.65 }}>
-          LLM-driven personas are approximations. Eval function v1 is hand-tuned heuristic, calibrated against Atlas literature, not against a learned win/loss policy. Nobody has measured how often either detector is right. Single-grader scoring. Local-only persistence in this browser. Auth + cross-user leaderboard arrive with v0.2.
+          LLM-driven personas are approximations. Eval function v1 is hand-tuned, not learned from win/loss policy. Nobody has measured how often either detector is right. Single-grader scoring. Local-only persistence in this browser. Auth + cross-user leaderboard arrive with v0.2.
         </p>
       </div>
 

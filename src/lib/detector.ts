@@ -21,7 +21,7 @@ function client() {
 // Haiku-tier for speed/cost on per-turn detection.
 // Falls back to opus if user explicitly wants the deeper read in /api/detect?model=opus.
 const FAST_MODEL = "claude-haiku-4-5-20251001";
-const DEEP_MODEL = "claude-opus-4-5";
+const DEEP_MODEL = "claude-opus-4-8";
 
 const ATLAS_INVENTORY = TECHNIQUES.map(
   (t) => `- ${t.id}: ${t.name} — ${t.mechanism.split(";")[0]}`,

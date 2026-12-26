@@ -119,7 +119,7 @@ export default function TranscriptSheet({ transcript, onClose }: Props) {
         {/* Disclosure for paraphrased material */}
         {transcript.paraphrased && (
           <p style={{ fontSize: 11, color: "var(--warning)", marginBottom: 14, padding: "8px 12px", border: "1px solid rgba(229,165,10,0.3)", borderRadius: 4 }}>
-            Paraphrased reconstruction. Not a verbatim recovered transcript. Sourced from the speaker&apos;s published teaching material plus widely-cited reconstructions.
+            Paraphrased. The wording may differ from the source.
           </p>
         )}
 

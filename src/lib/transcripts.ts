@@ -1,14 +1,8 @@
-// Real sourced transcript excerpts. Each is a brief quotation from published
-// material (book, author blog, recognized interview) used here under fair-use
-// educational reference with explicit source attribution.
+// Excerpts based on published books, blogs and interviews, with a link to each source.
+// Only voss-haiti-how and klaff-time-reversal were matched word for word against the
+// linked page (December 2026). The rest are marked `paraphrased`, and the app says so.
 //
-// Mapping rule: every puzzle in puzzle-library.ts points to one transcript via
-// transcriptId. The transcript shows how the tactical move type the user just
-// picked plays out in a real conversation by a recognized practitioner.
-//
-// Where the source flags a transcript as paraphrased reconstruction (Belfort's
-// Aerotyne is reconstructed from his Straight Line teaching plus the 2013 film
-// script), the `paraphrased` flag is set and the UI surfaces a disclosure.
+// Every puzzle in puzzle-library.ts points to one of these through transcriptId.
 
 export interface TranscriptTurn {
   role: "operator" | "buyer" | "narrator";
@@ -48,6 +42,7 @@ export const TRANSCRIPTS: Transcript[] = [
     ],
     techniqueNote: "Mirror followed by mirror forces a re-examination of the original premise. The operator never argues. The mirror does the work.",
     techniqueIds: ["mirroring"],
+    paraphrased: true,
   },
 
   {
@@ -84,6 +79,7 @@ export const TRANSCRIPTS: Transcript[] = [
     ],
     techniqueNote: "Label followed by calibrated confirmation followed by silence. Labels work because they invite correction, which gives you the counterparty's real position for free.",
     techniqueIds: ["labeling", "calibrated-question"],
+    paraphrased: true,
   },
 
   {
@@ -103,6 +99,7 @@ export const TRANSCRIPTS: Transcript[] = [
     ],
     techniqueNote: "Stack three to five 'it probably seems like' statements followed by deliberate silence. The counterparty involuntarily de-escalates because the worst-case interpretations have been named and survived.",
     techniqueIds: ["accusation-audit"],
+    paraphrased: true,
   },
 
   {
@@ -140,6 +137,7 @@ export const TRANSCRIPTS: Transcript[] = [
     ],
     techniqueNote: "Intrigue frame (give headline numbers, defer the audit) plus push and pull tension plus prize frame at close. Buyer qualifies to operator, not the reverse.",
     techniqueIds: ["takeaway", "scarcity", "extreme-anchor", "accusation-audit"],
+    paraphrased: true,
   },
 
   {
@@ -160,6 +158,7 @@ export const TRANSCRIPTS: Transcript[] = [
     ],
     techniqueNote: "Three-question affective ladder: interest, ownership, preference. Each is binary or preference-based, designed to extract micro-yeses. The 'larger or smaller' is an alternative-choice close disguised as a preference question.",
     techniqueIds: ["trial-close", "alternative-choice"],
+    paraphrased: true,
   },
 
   {
@@ -177,6 +176,7 @@ export const TRANSCRIPTS: Transcript[] = [
     ],
     techniqueNote: "Magnitude-anchoring (reduce price gap to its share of total) followed by forced-binary close. The repeat of 'Yay or nay?' after a qualifying acknowledgment is the lock. Refuses any third option.",
     techniqueIds: ["alternative-choice", "summary-close"],
+    paraphrased: true,
   },
 
   {
@@ -198,6 +198,7 @@ export const TRANSCRIPTS: Transcript[] = [
     ],
     techniqueNote: "Each response refuses the implied dismissal and converts the objection into a continuation. 'My fault not yours' is a credibility-reversal. 'Follow me' is a physical and verbal commit. 'Let me give you some idea of cost' pre-loads the next conversation without arguing the stall.",
     techniqueIds: ["trial-close", "labeling"],
+    paraphrased: true,
   },
 
   {
@@ -214,6 +215,7 @@ export const TRANSCRIPTS: Transcript[] = [
     ],
     techniqueNote: "Hypothetical removal. Strip the money variable so the prospect has to answer whether the product itself is right. A yes means solve a financing problem. A no means money was a polite refusal masking something else.",
     techniqueIds: ["calibrated-question"],
+    paraphrased: true,
   },
 
   {
@@ -232,6 +234,7 @@ export const TRANSCRIPTS: Transcript[] = [
     ],
     techniqueNote: "Acknowledge the emotion (feel), socially normalize it (felt), resolve it with concrete outcome data (found). Tracy delivers the three beats as a single uninterrupted turn.",
     techniqueIds: ["feel-felt-found"],
+    paraphrased: true,
   },
 
   {
@@ -249,6 +252,7 @@ export const TRANSCRIPTS: Transcript[] = [
     ],
     techniqueNote: "Pressure-removal opener collapses the prospect's defensive frame. The conditional re-engagement ('tell me at the end if this makes sense') gives the prospect a graceful out, which paradoxically makes them more willing to stay engaged.",
     techniqueIds: ["takeaway", "labeling"],
+    paraphrased: true,
   },
 
   {
