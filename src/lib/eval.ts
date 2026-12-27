@@ -9,11 +9,11 @@
 //
 // The weights are hand-picked, loosely following the Atlas (low folklore-risk +
 // techniques that studies support weighted heavier). "Well-studied" only counts papers, so it earns nothing here.
-// v2 will train on labeled win/loss data from sales-instrument.
 
 import type { Persona, SessionTurn } from "./types";
 import { TECHNIQUES, getTechnique } from "./techniques";
 import { EVIDENCE } from "./evidence";
+import { buyerSignal } from "./buyer-signal";
 
 /** Eval state evolves across the game. Internal — not shown to the player during live play. */
 export interface EvalState {
@@ -168,15 +168,14 @@ export function scorePersonaMove(opts: {
   let delta = 0;
   const reasons: string[] = [];
 
-  const lower = personaText.toLowerCase();
-
-  // Commitment signals.
-  if (/(let'?s|sounds good|send me|book the|set up|next step|move forward|move ahead)/.test(lower)) {
+  const signal = buyerSignal(personaText);
+  if (signal === "commitment") {
     delta += 0.4;
     reasons.push("buyer commitment signal");
-  }
-  // Hard objection / shutdown signals.
-  if (/(not interested|not a fit|no thanks|don'?t see|won'?t work|too expensive|can'?t justify)/.test(lower)) {
+  } else if (signal === "stall") {
+    delta -= 0.2;
+    reasons.push("buyer polite stall, nothing promised");
+  } else if (signal === "refusal") {
     delta -= 0.5;
     reasons.push("buyer hard objection");
   }
@@ -186,7 +185,7 @@ export function scorePersonaMove(opts: {
     reasons.push("buyer engaging with question");
   }
   // Defensive shortness — terse no-elab responses.
-  if (personaText.length < 40 && state.value > 0) {
+  if (personaText.length < 40 && state.value > 0 && signal !== "commitment") {
     delta -= 0.15;
     reasons.push("buyer terse — guard back up");
   }

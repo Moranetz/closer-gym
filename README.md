@@ -25,7 +25,7 @@ Open http://localhost:3000. For full games, copy `.env.example` to `.env.local` 
 
 ## What to know before trusting it
 
-Nobody has measured how often the app spots a technique correctly, and I set the scoring weights by hand. The rating tells you how you're doing in this game, not on real calls. Uploading your own calls has a page but doesn't work yet.
+Nobody has measured how often the app spots a technique correctly, and I set the scoring weights by hand. A polite "send me some info" counts slightly against you, because the buyer hasn't agreed to anything. The rating tells you how you're doing in this game, not on real calls. Uploading your own calls has a page but doesn't work yet.
 
 Your sessions stay in your browser. In full games, the conversation is also sent to Anthropic.
 
