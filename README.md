@@ -1,10 +1,16 @@
 # Closer Gym
 
-Chess.com, but for sales conversations. You practice on puzzles, then play full conversations against buyers who push back.
+The reason people give for saying no is often just the one they can say out loud.
 
-A puzzle drops you into one moment of a sales call. The buyer has just said something hard, and you have 30 seconds to pick a reply. There are 20 of them, with a new one featured each day, and they run without an account or an API key.
+One of the 15 buyers here is a friend who has been "interested" for months. They'll tell you it's the price. Underneath, they aren't planning to buy and don't want to hurt you. Another is a new parent asking about life insurance, whose own parent has recently died. If you answer the reason you were given, you can have a perfectly good conversation and miss both.
 
-Full games need your own Anthropic key. You type whatever you like to one of 15 buyers, from a skeptical CFO to a union negotiator, and Claude answers in character. A bar on the side moves as the conversation turns. Each buyer gives you one reason and decides on another. The review starts with the reason that mattered and whether you found it, then goes through your moves. My estimate is about $0.50 a game.
+So the review after each game opens with what was really deciding it and whether you got there. Your technique comes second.
+
+There are also 20 puzzles that drop you into one hard moment of a call with 30 seconds to choose. Those run without an account or a key. The full conversations need your own Anthropic key.
+
+I made up the buyers and their secrets, and an AI plays them. A real person may not have one tidy hidden reason waiting to be found, and nobody has checked whether practising here helps on a real call.
+
+In a full game you type whatever you like, and a bar on the side moves as the conversation turns. My estimate is about $0.50 a game.
 
 You can also read five annotated sales conversations, written in the style of well-known sellers and negotiators. Those are invented, not real transcripts.
 
@@ -19,7 +25,7 @@ Open http://localhost:3000. For full games, copy `.env.example` to `.env.local` 
 
 ## What to know before trusting it
 
-An AI buyer isn't a real one. Nobody has measured how often the app spots a technique correctly, and I set the scoring weights by hand. The rating tells you how you're doing in this game, not on real calls. Uploading your own calls has a page but doesn't work yet.
+Nobody has measured how often the app spots a technique correctly, and I set the scoring weights by hand. The rating tells you how you're doing in this game, not on real calls. Uploading your own calls has a page but doesn't work yet.
 
 Your sessions stay in your browser. In full games, the conversation is also sent to Anthropic.
 
