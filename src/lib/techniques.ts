@@ -71,7 +71,7 @@ export function techniquesByCluster(cluster: string) {
 export const ATLAS_VERDICT_LABEL: Record<string, string> = {
   "well-studied": "well-studied",
   "partially-studied": "partially-studied",
-  "untested-in-database": "untested",
+  "untested-in-database": "no test found",
   "replication-failed": "replication-failed",
 };
 
