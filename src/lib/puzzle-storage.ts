@@ -12,7 +12,7 @@ interface PuzzleSolve {
   correct: boolean;       // matched bestIndex
   evalGained: number;     // the eval of the picked candidate
   solvedAt: number;       // timestamp
-  timeRemainingSec: number; // 0-30
+  timeRemainingSec: number; // 0-60
 }
 
 interface PuzzleState {

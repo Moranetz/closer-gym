@@ -111,7 +111,7 @@ export default function Home() {
               {daily.buyerRole}: <em style={{ color: "var(--text-secondary)" }}>&ldquo;{daily.buyerLine.slice(0, 64)}{daily.buyerLine.length > 64 ? "…" : ""}&rdquo;</em>
             </p>
             <Link href="/puzzles/today?daily=1" className="btn btn-primary" style={{ width: "100%" }}>
-              Solve · 30s timer
+              Solve · 60s timer
             </Link>
             <p style={{ fontSize: 11, color: "var(--text-faint)", marginTop: 10, textAlign: "center" }} className="tabular">
               No API key needed

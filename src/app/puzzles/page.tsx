@@ -12,7 +12,7 @@ export default function PuzzlesIndex() {
     <div style={{ maxWidth: 1100, margin: "0 auto", padding: "24px 24px 64px" }}>
       <div className="flex items-baseline gap-4 mb-3 flex-wrap">
         <h1 style={{ fontSize: 28, fontWeight: 800, letterSpacing: "-0.02em" }}>Puzzles</h1>
-        <p style={{ fontSize: 13, color: "var(--text-muted)" }}>One position · one best move · 30s timer · free, no API key</p>
+        <p style={{ fontSize: 13, color: "var(--text-muted)" }}>One position · one best move · 60s timer · free, no API key</p>
       </div>
 
       <PuzzlesClientHeader />
@@ -35,7 +35,7 @@ export default function PuzzlesIndex() {
           <strong style={{ color: "var(--text-primary)" }}>{daily.buyerRole}</strong> · {daily.setup.split(".")[0]}…
         </p>
         <Link href="/puzzles/today?daily=1" className="btn btn-primary btn-lg">
-          Solve · 30s
+          Solve · 60s
         </Link>
       </div>
 

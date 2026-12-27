@@ -16,7 +16,7 @@ interface Props {
   isDaily: boolean;
 }
 
-const TIMER_SEC = 30;
+const TIMER_SEC = 60;
 
 export default function PuzzleSolver({ puzzle, isDaily }: Props) {
   // Shuffle the 4 candidates at mount so position doesn't leak.

@@ -6,7 +6,7 @@ One of the 15 buyers here is a friend who has been "interested" for months. They
 
 So the review after each game opens with what was really deciding it and whether you got there. Your technique comes second.
 
-There are also 20 puzzles that drop you into one hard moment of a call with 30 seconds to choose. Those run without an account or a key. The full conversations need your own Anthropic key.
+There are also 20 puzzles that drop you into one hard moment of a call with a minute to choose what to say. Those run without an account or a key. The full conversations need your own Anthropic key.
 
 I made up the buyers and their secrets, and an AI plays them. A real person may not have one tidy hidden reason waiting to be found, and nobody has checked whether practising here helps on a real call.
 
