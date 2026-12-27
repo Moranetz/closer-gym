@@ -37,7 +37,11 @@ export function getPuzzleState(): PuzzleState {
   try {
     const raw = window.localStorage.getItem(KEY);
     if (!raw) return initial();
-    return { ...initial(), ...(JSON.parse(raw) as PuzzleState) };
+    const state = { ...initial(), ...(JSON.parse(raw) as PuzzleState) };
+    // The saved streak only changes on the next daily. After a missed day it's already over.
+    const today = todayKey();
+    const alive = state.lastDailyDate === today || state.lastDailyDate === yesterdayKey(today);
+    return alive ? state : { ...state, currentStreak: 0 };
   } catch {
     return initial();
   }
