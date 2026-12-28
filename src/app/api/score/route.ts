@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { scoreSession } from "@/lib/anthropic";
 import { getPersona } from "@/lib/personas";
 import type { SessionTurn } from "@/lib/types";
-import { guard } from "@/lib/guard";
+import { guard, MAX_TURNS } from "@/lib/guard";
 
 export const runtime = "nodejs";
 // Scoring can take a few seconds.
@@ -14,7 +14,7 @@ export async function POST(req: Request) {
     const personaId: string | undefined = body.personaId;
     const intendedTechniques: string[] = body.intendedTechniques ?? [];
     const turns: SessionTurn[] = body.turns ?? [];
-    const _g = guard(req, { turns });
+    const _g = guard(req, { turns, maxTurns: MAX_TURNS + 2 });
     if (_g) return _g;
 
     if (!personaId) {

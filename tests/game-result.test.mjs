@@ -10,10 +10,15 @@ for (const name of ['game-result', 'elo', 'tokens']) {
   const src = readFileSync(new URL(`../src/lib/${name}.ts`, import.meta.url), 'utf8');
   writeFileSync(join(dir, `${name}.mts`), src.replace(/from "\.\/([\w-]+)"/g, 'from "./$1.mts"'));
 }
-const { settle, takeBackUnanswered, unfinished } = await import(pathToFileURL(join(dir, 'game-result.mts')).href);
+const { settle, takeBackUnanswered, unfinished, finished } = await import(pathToFileURL(join(dir, 'game-result.mts')).href);
 
 const me = { rating: 1200, rd: 350, volatility: 0.06 };
 const game = (extra = {}) => ({ id: 'g', personaId: 'p', intendedTechniques: [], turns: [], startedAt: 1, ...extra });
+
+test('finished games are listed newest first, without the open ones', () => {
+  const all = [game({ id: 'a', startedAt: 1, resigned: true }), game({ id: 'b', startedAt: 2 }), game({ id: 'c', startedAt: 3, scorecard: { composite: 5 } })];
+  assert.deepEqual(finished(all).map((g) => g.id), ['c', 'a']);
+});
 
 test('resigning is a loss even when the conversation was graded a win', () => {
   assert.ok(settle(game({ resigned: true, scorecard: { composite: 9 } }), me, 1300).session.ratingDelta < 0);

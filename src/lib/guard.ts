@@ -9,7 +9,7 @@ import { NextResponse } from "next/server";
 // Robust rate-limiting across instances needs a shared store (e.g. Upstash);
 // add that before a high-traffic launch. This is the no-infra hardening.
 
-const MAX_TURNS = 60;       // conversation/context length cap
+export const MAX_TURNS = 60;       // conversation/context length cap
 const MAX_CHARS = 8000;     // single free-text field cap
 const WINDOW_MS = 60_000;
 const MAX_REQ = 30;         // per IP per window (best-effort)
@@ -19,6 +19,8 @@ const hits = new Map<string, { n: number; t: number }>();
 interface GuardOpts {
   turns?: unknown;
   text?: unknown;
+  /** Grading may read a few more turns than the buyer will answer, so a full game can always be finished. */
+  maxTurns?: number;
 }
 
 export function guard(req: Request, opts: GuardOpts = {}): NextResponse | null {
@@ -37,8 +39,8 @@ export function guard(req: Request, opts: GuardOpts = {}): NextResponse | null {
 
   // 2. input-size caps — the cost ceiling.
   if (Array.isArray(opts.turns)) {
-    if (opts.turns.length > MAX_TURNS) {
-      return NextResponse.json({ error: "Conversation too long" }, { status: 413 });
+    if (opts.turns.length > (opts.maxTurns ?? MAX_TURNS)) {
+      return NextResponse.json({ error: "This conversation has reached its limit. End the game to get it graded." }, { status: 413 });
     }
     // Cap each turn's text as well. The turn-count cap alone is no real ceiling:
     // 60 turns × multi-MB each still forwards arbitrary volume to the org's API

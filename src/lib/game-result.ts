@@ -27,6 +27,11 @@ export function takeBackUnanswered(s: Session): { session: Session; line: string
   return { session: { ...s, turns: s.turns.slice(0, -1) }, line: last.text };
 }
 
+/** Games with a result, newest first. Their reviews are saved, so there has to be a way back to them. */
+export function finished(all: Session[]): Session[] {
+  return all.filter((s) => gameScore(s) !== null).sort((a, b) => b.startedAt - a.startedAt);
+}
+
 /** Games that were started, played and never finished. Newest first. */
 export function unfinished(all: Session[]): Session[] {
   return all.filter((s) => gameScore(s) === null && s.turns.length > 0).sort((a, b) => b.startedAt - a.startedAt);
