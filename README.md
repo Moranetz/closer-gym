@@ -1,7 +1,5 @@
 # Closer Gym
 
-The reason people give for saying no is often just the one they can say out loud.
-
 One of the 15 buyers here is a friend who has been "interested" for months. They'll tell you it's the price. Underneath, they aren't planning to buy and don't want to hurt you. Another is a new parent asking about life insurance, whose own parent has recently died. If you answer the reason you were given, you can have a perfectly good conversation and miss both.
 
 So the review after each game opens with what was really deciding it and whether you got there. Your technique comes second.
