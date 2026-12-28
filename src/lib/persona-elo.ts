@@ -78,12 +78,3 @@ export const BOTS: BotMeta[] = PERSONAS.map((p) => {
 export function getBot(personaId: string): BotMeta | undefined {
   return BOTS.find((b) => b.personaId === personaId);
 }
-
-/**
- * Unlock policy: the user can play any bot within `unlockWindow` ELO of their
- * current rating + 200 (gives an aspirational target without total walls).
- * Above that, the bot card shows locked.
- */
-export function isBotUnlocked(bot: BotMeta, playerRating: number): boolean {
-  return bot.rating <= playerRating + 200;
-}

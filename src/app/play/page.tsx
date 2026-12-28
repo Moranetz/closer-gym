@@ -1,11 +1,9 @@
 import Link from "next/link";
-import { BOTS, isBotUnlocked } from "@/lib/persona-elo";
+import BotCard from "./BotCard";
+import YourGames from "./YourGames";
+import { BOTS } from "@/lib/persona-elo";
 import { getPersona, TRACK_LABEL } from "@/lib/personas";
 import { titleForRating, ELO_BANDS } from "@/lib/tokens";
-
-// Initial player rating is the provisional 1200. Until auth + persistent storage is wired,
-// the picker treats everyone as Patzer-tier. Bots within +200 ELO are unlocked.
-const PROVISIONAL_RATING = 1200;
 
 interface PlayPageProps {
   searchParams: Promise<{ tc?: string }>;
@@ -34,7 +32,7 @@ export default async function PlayPage({ searchParams }: PlayPageProps) {
       </div>
 
       <p style={{ fontSize: 14, color: "var(--text-secondary)", marginBottom: 24, maxWidth: 720, lineHeight: 1.5 }}>
-        Each bot is a schema-tagged buyer persona — known contraindicated and responsive Atlas techniques, hidden decision criteria, a narrative arc, a curve ball. Beat tier N to fully unlock tier N+1.
+        Every buyer has a reason they tell you and one they don&rsquo;t. Some techniques work on them and some put them off. You can play anyone up to 200 points above your own rating.
       </p>
 
       {/* Time control selector — chess.com pattern */}
@@ -55,6 +53,8 @@ export default async function PlayPage({ searchParams }: PlayPageProps) {
         ))}
       </div>
 
+      <YourGames />
+
       {tiers.map((tier) => {
         const inTier = BOTS.filter((b) => b.rating >= tier.min && b.rating <= tier.max);
         if (inTier.length === 0) return null;
@@ -73,9 +73,7 @@ export default async function PlayPage({ searchParams }: PlayPageProps) {
               {inTier.map((bot) => {
                 const persona = getPersona(bot.personaId);
                 if (!persona) return null;
-                const unlocked = isBotUnlocked(bot, PROVISIONAL_RATING);
                 const title = titleForRating(bot.rating);
-                const cardClass = `bot-card ${unlocked ? "" : "locked"}`;
                 const initials = persona.role.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
                 const inner = (
@@ -86,9 +84,6 @@ export default async function PlayPage({ searchParams }: PlayPageProps) {
                         <div className="flex items-center gap-2 mb-1">
                           <span className={`title-badge ${title.tier}`} style={{ fontSize: 9 }}>{title.label.replace(" Closer", "")}</span>
                           <span className="tabular" style={{ fontSize: 14, fontWeight: 700 }}>{bot.rating}</span>
-                          {!unlocked && (
-                            <span style={{ marginLeft: "auto", fontSize: 11, color: "var(--text-faint)" }}>🔒</span>
-                          )}
                         </div>
                         <div style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.25 }} className="elide">
                           {persona.role.split(" at ")[0]}
@@ -111,17 +106,10 @@ export default async function PlayPage({ searchParams }: PlayPageProps) {
                   </>
                 );
 
-                return unlocked ? (
-                  <Link key={bot.personaId} href={`/play/${bot.personaId}?tc=${tc}`} className={cardClass}>
+                return (
+                  <BotCard key={bot.personaId} href={`/play/${bot.personaId}?tc=${tc}`} rating={bot.rating}>
                     {inner}
-                  </Link>
-                ) : (
-                  <div key={bot.personaId} className={cardClass}>
-                    {inner}
-                    <p style={{ fontSize: 11, color: "var(--text-faint)", textAlign: "center", marginTop: 4 }}>
-                      Reach {bot.rating - 200} to unlock
-                    </p>
-                  </div>
+                  </BotCard>
                 );
               })}
             </div>

@@ -98,8 +98,11 @@ export interface Session {
   intendedTechniques: string[]; // what the operator planned to use
   turns: SessionTurn[];
   startedAt: number;
+  secondsAllowed?: number; // the time control picked; games from before it have none
+  secondsUsed?: number;    // the player's own thinking time, not the buyer's
   endedAt?: number;
   scorecard?: Scorecard;
+  resigned?: boolean; // a loss, whatever the conversation looked like
   // Set once the post-game Glicko rating change has been applied, so re-opening
   // the review page never double-applies it. The applied values are cached for display.
   ratingApplied?: boolean;

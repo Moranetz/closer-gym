@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { getSession, saveSession } from "@/lib/storage";
+import { getRatings, getSession, saveSession, updateRating } from "@/lib/storage";
+import { gameScore, settle, takeBackUnanswered } from "@/lib/game-result";
 import type { Persona, Session, SessionTurn } from "@/lib/types";
 import {
   initialEvalState,
@@ -14,7 +15,7 @@ import {
   detectOpening,
   moveLabelFromTechniques,
 } from "@/lib/eval";
-import { classifyMove, titleForRating, LAYOUT } from "@/lib/tokens";
+import { classifyMove, titleForRating, INITIAL_RATING, LAYOUT } from "@/lib/tokens";
 
 interface Props {
   sessionId: string;
@@ -27,6 +28,8 @@ interface Props {
   botTagline: string;
   techniqueIndex: Record<string, { name: string; cluster: string }>;
 }
+
+const clock = (s: number) => `${Math.floor(Math.ceil(s) / 60)}:${String(Math.ceil(s) % 60).padStart(2, "0")}`;
 
 export default function SessionClient({
   sessionId,
@@ -44,6 +47,13 @@ export default function SessionClient({
   const [endingSession, setEndingSession] = useState(false);
   const [resignConfirm, setResignConfirm] = useState(false);
   const [selectedMoveIdx, setSelectedMoveIdx] = useState<number | null>(null);
+  const [myRating, setMyRating] = useState<number>(INITIAL_RATING);
+  const [used, setUsed] = useState(0);
+  const usedRef = useRef(0);
+  const allowed = session?.secondsAllowed;
+  const timeUp = allowed !== undefined && used >= allowed;
+  // Every save carries the clock, so a reload can't hand time back.
+  const keep = (s: Session) => saveSession({ ...s, secondsUsed: usedRef.current });
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   // ─── Load session ─────────────────────────────────────────────────────────
@@ -53,8 +63,39 @@ export default function SessionClient({
       setError("Session not found in local storage. Start a new game.");
       return;
     }
-    setSession(s);
-  }, [sessionId]);
+    // A finished game goes to its review; it can't be played on.
+    if (gameScore(s) !== null) {
+      router.replace(`/play/${personaId}/session/${sessionId}/review`);
+      return;
+    }
+    const { session: ready, line } = takeBackUnanswered(s);
+    setMyRating(getRatings().game.rating);
+    setSession(ready);
+    usedRef.current = s.secondsUsed ?? 0;
+    setUsed(usedRef.current);
+    if (line) setInput(line);
+  }, [sessionId, personaId, router]);
+
+  // ─── Clock: runs on your move only, and stops while the tab is hidden ──────
+  const ready = session !== null;
+  useEffect(() => {
+    if (!ready || allowed === undefined || busy || endingSession || timeUp) return;
+    let last = Date.now();
+    let sinceSave = 0;
+    const id = window.setInterval(() => {
+      const now = Date.now();
+      const step = document.hidden ? 0 : Math.min(2, (now - last) / 1000); // a sleeping laptop isn't thinking time
+      last = now;
+      usedRef.current = Math.min(allowed, usedRef.current + step);
+      setUsed(usedRef.current);
+      if (++sinceSave >= 5 || usedRef.current >= allowed) {
+        sinceSave = 0;
+        const saved = getSession(sessionId);
+        if (saved) saveSession({ ...saved, secondsUsed: usedRef.current });
+      }
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [ready, allowed, busy, endingSession, timeUp, sessionId]);
 
   // ─── Auto-scroll transcript ──────────────────────────────────────────────
   useEffect(() => {
@@ -123,7 +164,7 @@ export default function SessionClient({
 
   // ─── Send operator turn ──────────────────────────────────────────────────
   async function send() {
-    if (!session || !input.trim() || busy) return;
+    if (!session || !input.trim() || busy || endingSession || timeUp) return;
     const operatorText = input.trim();
     setInput("");
     setBusy(true);
@@ -139,7 +180,7 @@ export default function SessionClient({
       turns: [...session.turns, operatorTurn],
     };
     setSession(optimistic);
-    saveSession(optimistic);
+    keep(optimistic);
 
     try {
       const [personaRes, detectRes] = await Promise.all([
@@ -185,10 +226,14 @@ export default function SessionClient({
         turns: [...session.turns, finalOperatorTurn, personaTurn],
       };
       setSession(afterPersona);
-      saveSession(afterPersona);
+      keep(afterPersona);
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "Unknown error";
-      setError(msg);
+      // No answer came, so the line goes back in the box instead of standing in the game unanswered.
+      setSession(session);
+      keep(session);
+      setInput(operatorText);
+      setError(`${msg} Your line is back in the box, so you can send it again.`);
     } finally {
       setBusy(false);
     }
@@ -219,13 +264,22 @@ export default function SessionClient({
         endedAt: Date.now(),
         scorecard: data.scorecard,
       };
-      saveSession(ended);
+      keep(ended);
       router.push(`/play/${personaId}/session/${sessionId}/review`);
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "Unknown error";
       setError(msg);
       setEndingSession(false);
     }
+  }
+
+  function resign() {
+    if (!session || endingSession) return;
+    const ended: Session = { ...session, endedAt: Date.now(), resigned: true };
+    const result = settle(ended, getRatings().game, botRating);
+    if (result) updateRating("game", result.state);
+    keep(result?.session ?? ended);
+    router.push(`/play/${personaId}/session/${sessionId}/review`);
   }
 
   if (error && !session) {
@@ -282,7 +336,6 @@ export default function SessionClient({
                 Buyer · {botRating} · PK {personaSpec.persuasionKnowledge}
               </div>
             </div>
-            <div className="player-clock tabular">{"  —  "}</div>
           </div>
 
           {/* Conversation surface (the "board") */}
@@ -303,7 +356,7 @@ export default function SessionClient({
               <div style={{ margin: "auto", textAlign: "center", maxWidth: 460, color: "var(--text-muted)" }}>
                 <div style={{ fontSize: 36, marginBottom: 12, opacity: 0.4 }}>♟</div>
                 <p style={{ fontSize: 14, lineHeight: 1.55 }}>
-                  Game open. Make your first move. The buyer reacts in character — narrative arc, contraindicated and responsive Atlas techniques, hidden curve ball.
+                  Game open. Make your first move. The buyer answers in character, and they&apos;re keeping something from you.
                 </p>
               </div>
             )}
@@ -372,12 +425,16 @@ export default function SessionClient({
             </div>
             <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
               <div className="flex items-center gap-2">
-                <span className="title-badge low">Patzer</span>
+                <span className={`title-badge ${titleForRating(myRating).tier}`}>{titleForRating(myRating).label.replace(" Closer", "")}</span>
                 <span className="player-name">You</span>
               </div>
-              <div className="player-rating tabular">Closer · 1200 (provisional)</div>
+              <div className="player-rating tabular">Closer · {myRating.toFixed(0)}</div>
             </div>
-            <div className="player-clock active tabular">{"  —  "}</div>
+            {allowed !== undefined && (
+              <div className={`player-clock tabular ${allowed - used <= 30 ? "low" : "active"}`} role="timer" aria-label="Your time left">
+                {clock(allowed - used)}
+              </div>
+            )}
           </div>
 
           {/* Input bar */}
@@ -393,7 +450,7 @@ export default function SessionClient({
               }}
               placeholder="Your move — open, ask, label, summarize, anchor, close…"
               rows={2}
-              disabled={busy || endingSession}
+              disabled={busy || endingSession || timeUp}
               style={{ width: "100%", resize: "none", marginBottom: 8 }}
             />
             <div className="flex items-center justify-between">
@@ -402,7 +459,7 @@ export default function SessionClient({
               </p>
               <button
                 onClick={send}
-                disabled={busy || endingSession || !input.trim()}
+                disabled={busy || endingSession || timeUp || !input.trim()}
                 className="btn btn-primary"
               >
                 {busy ? "Sending…" : "Send move →"}
@@ -410,8 +467,15 @@ export default function SessionClient({
             </div>
           </div>
 
+          {timeUp && (
+            <p role="status" style={{ fontSize: 14, color: "var(--text-primary)" }}>
+              {session.turns.length >= 2
+                ? "Time\u2019s up. End the game to get it graded, or resign."
+                : "Time\u2019s up before the first reply. This one can only be resigned."}
+            </p>
+          )}
           {error && (
-            <div style={{ fontSize: 13, color: "var(--danger)", padding: "8px 12px", background: "rgba(164,38,44,0.10)", borderRadius: 3, border: "1px solid rgba(164,38,44,0.30)" }}>
+            <div role="alert" style={{ fontSize: 14, color: "var(--text-primary)", padding: "8px 12px", background: "rgba(164,38,44,0.10)", borderRadius: 3, border: "1px solid rgba(164,38,44,0.30)" }}>
               {error}
             </div>
           )}
@@ -427,13 +491,11 @@ export default function SessionClient({
           )}
 
           <div style={{ height: LAYOUT.CONTROL_TOOLBAR_HEIGHT, display: "flex", alignItems: "center", padding: "0 4px", borderBottom: "1px solid var(--border)" }}>
-            <button className="btn btn-ghost btn-icon" title="Flip board (post-v0)">↔</button>
-            <button className="btn btn-ghost btn-icon" title="Settings (post-v0)">⚙</button>
-            <button className="btn btn-ghost btn-icon" title="Hint — engine recommendation (post-v0)">💡</button>
             <div style={{ flex: 1 }} />
             <button
               className="btn btn-ghost btn-icon"
               title="Resign"
+              aria-label="Resign"
               onClick={() => setResignConfirm(true)}
               style={{ color: "var(--danger)" }}
             >
@@ -515,7 +577,7 @@ export default function SessionClient({
                 className="btn btn-danger"
                 onClick={() => {
                   setResignConfirm(false);
-                  endSession();
+                  resign();
                 }}
                 style={{ flex: 1 }}
               >

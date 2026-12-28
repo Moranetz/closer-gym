@@ -15,7 +15,8 @@ export const ELO_BANDS = {
   GM:     { min: 2400, max: 9999, label: "Grandmaster Closer",       tier: "gm"  as const },
 };
 
-export function titleForRating(rating: number): { label: string; tier: "low" | "exp" | "m" | "im" | "gm" } {
+export function titleForRating(exact: number): { label: string; tier: "low" | "exp" | "m" | "im" | "gm" } {
+  const rating = Math.round(exact); // the bands are whole numbers, and 1399.6 sits between two
   for (const band of Object.values(ELO_BANDS)) {
     if (rating >= band.min && rating <= band.max) return { label: band.label, tier: band.tier };
   }

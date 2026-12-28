@@ -3,9 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { getSession, getRatings, updateRating, saveSession } from "@/lib/storage";
-import { applyMatch, type GlickoState } from "@/lib/elo";
+import { gameScore, settle } from "@/lib/game-result";
 import { titleForRating } from "@/lib/tokens";
-import { INITIAL_RD, INITIAL_VOLATILITY } from "@/lib/tokens";
 import {
   initialEvalState,
   scoreOperatorMove,
@@ -54,31 +53,18 @@ export default function ReviewClient({
     const s = getSession(sessionId);
     setSession(s ?? null);
 
-    if (!s?.scorecard) return;
+    if (!s) return;
 
-    // The rating change must be applied exactly once per game. If a previous
-    // mount already applied it, reuse the cached values — otherwise reloading or
-    // revisiting the review page would compound the Glicko update every time.
-    if (s.ratingApplied) {
-      setRatingDelta(s.ratingDelta ?? 0);
-      setNewRating(s.ratingAfter ?? null);
-      return;
+    // The rating change is applied once per game. Reopening the page shows the saved values.
+    const result = settle(s, getRatings().game, botRating);
+    if (result) {
+      updateRating("game", result.state);
+      saveSession(result.session);
     }
-
-    if (ratingDelta === null) {
-      const ratings = getRatings();
-      const myState = ratings.game;
-      // Score: composite > 6.0 = win (1), 4-6 = draw (0.5), < 4 = loss (0).
-      const composite = s.scorecard.composite;
-      const score: 0 | 0.5 | 1 = composite >= 6 ? 1 : composite >= 4 ? 0.5 : 0;
-      const oppState: GlickoState = { rating: botRating, rd: INITIAL_RD * 0.4, volatility: INITIAL_VOLATILITY };
-      const { state, delta } = applyMatch(myState, oppState, score);
-      updateRating("game", state);
-      saveSession({ ...s, ratingApplied: true, ratingDelta: delta, ratingAfter: state.rating });
-      setRatingDelta(delta);
-      setNewRating(state.rating);
-    }
-  }, [sessionId, botRating, ratingDelta]);
+    const done = result?.session ?? s;
+    setRatingDelta(done.ratingApplied ? done.ratingDelta ?? 0 : null);
+    setNewRating(done.ratingAfter ?? null);
+  }, [sessionId, botRating]);
 
   // ─── Compute eval curve from turns ────────────────────────────────────────
   const evalCurve = useMemo(() => {
@@ -146,6 +132,20 @@ export default function ReviewClient({
       </div>
     );
   }
+  if (session.resigned && !session.scorecard) {
+    return (
+      <div style={{ maxWidth: 720, margin: "0 auto", padding: "64px 24px" }}>
+        <h1 style={{ fontSize: 28, fontWeight: 800, marginBottom: 8 }}>You resigned</h1>
+        <p className="tabular" style={{ fontSize: 16, color: "var(--text-secondary)", marginBottom: 24 }}>
+          Loss against {personaRole}. {ratingDelta?.toFixed(0)} rating{newRating !== null && `, now ${newRating.toFixed(0)}`}.
+        </p>
+        <div className="flex gap-2">
+          <Link href={`/play/${personaId}`} className="btn btn-primary">Play them again</Link>
+          <Link href="/play" className="btn btn-secondary">Choose another buyer</Link>
+        </div>
+      </div>
+    );
+  }
   if (!session.scorecard) {
     return (
       <div style={{ maxWidth: 720, margin: "0 auto", padding: "64px 24px" }}>
@@ -161,8 +161,8 @@ export default function ReviewClient({
   const techName = (id: string) => techniqueIndex[id] ?? id;
   const finalEval = operatorPoints.length ? operatorPoints[operatorPoints.length - 1].value : 0;
   const outcomeLabel =
-    sc.composite >= 6 ? "Win" :
-    sc.composite >= 4 ? "Draw" :
+    gameScore(session) === 1 ? "Win" :
+    gameScore(session) === 0.5 ? "Draw" :
     "Loss";
   const outcomeColor =
     outcomeLabel === "Win" ? "var(--brand-green-600)" :

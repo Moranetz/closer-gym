@@ -28,8 +28,10 @@ const CLUSTER_LABELS: Record<string, string> = {
 export default function DrillStartForm({
   personaId,
   techniques,
+  seconds,
 }: {
   personaId: string;
+  seconds: number;
   techniques: TechniqueLite[];
 }) {
   const router = useRouter();
@@ -55,6 +57,8 @@ export default function DrillStartForm({
       intendedTechniques: Array.from(picked),
       turns: [],
       startedAt: Date.now(),
+      secondsAllowed: seconds,
+      secondsUsed: 0,
     });
     router.push(`/play/${personaId}/session/${sessionId}`);
   }

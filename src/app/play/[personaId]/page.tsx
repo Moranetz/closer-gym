@@ -119,6 +119,7 @@ export default async function PlaySetup({ params, searchParams }: Params) {
       </div>
 
       <DrillStartForm
+          seconds={tcMeta.seconds}
         personaId={persona.id}
         techniques={TECHNIQUES.map((t) => ({
           id: t.id,
