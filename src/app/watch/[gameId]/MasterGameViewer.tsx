@@ -86,7 +86,7 @@ export default function MasterGameViewer({ game }: Props) {
       </div>
 
       {/* ─── Main 2-col layout: transcript + move list ─────────── */}
-      <div className="grid gap-4" style={{ gridTemplateColumns: "minmax(0, 1.6fr) minmax(0, 1fr)" }}>
+      <div className="cols-stack grid gap-4" style={{ gridTemplateColumns: "minmax(0, 1.6fr) minmax(0, 1fr)" }}>
         {/* Transcript */}
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {game.moves.map((m, i) => {

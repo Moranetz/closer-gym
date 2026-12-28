@@ -31,7 +31,7 @@ export default function Analysis() {
         </p>
       </div>
 
-      <div className="grid gap-4 mb-8" style={{ gridTemplateColumns: "1fr 1fr" }}>
+      <div className="cols-stack grid gap-4 mb-8" style={{ gridTemplateColumns: "1fr 1fr" }}>
         <div className="tile" style={{ padding: 16 }}>
           <p style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700, marginBottom: 8 }}>
             What you get back

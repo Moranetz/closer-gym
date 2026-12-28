@@ -58,7 +58,7 @@ export default function RootLayout({
               </span>
             </Link>
 
-            <nav className="flex items-center h-full">
+            <nav className="flex items-center h-full topnav-tabs">
               {TABS.map((tab) => (
                 <Link key={tab.href} href={tab.href} className="topnav-link">
                   {tab.label}
@@ -70,7 +70,7 @@ export default function RootLayout({
               <Link href="/about" className="btn btn-ghost" style={{ height: 36 }}>
                 About
               </Link>
-              <Link href="/play" className="btn btn-primary" style={{ height: 36 }}>
+              <Link href="/play" className="btn btn-primary" style={{ height: 36, whiteSpace: "nowrap" }}>
                 Play Now
               </Link>
             </div>
@@ -81,14 +81,16 @@ export default function RootLayout({
           <aside className="sidebar">
             <Link href="/" className="sidebar-item" aria-label="Home" title="Home">
               <span aria-hidden style={{ fontSize: 18 }}>⌂</span>
+              <span aria-hidden className="sidebar-word">Home</span>
             </Link>
             {TABS.map((tab) => (
               <Link key={tab.href} href={tab.href} className="sidebar-item" aria-label={tab.label} title={tab.label}>
                 <span aria-hidden style={{ fontSize: 18 }}>{tab.icon}</span>
+                <span aria-hidden className="sidebar-word">{tab.label}</span>
               </Link>
             ))}
             <div style={{ flex: 1 }} />
-            <Link href="/about" className="sidebar-item" aria-label="About" title="About">
+            <Link href="/about" className="sidebar-item sidebar-about" aria-label="About" title="About">
               <span aria-hidden style={{ fontSize: 18 }}>?</span>
             </Link>
           </aside>

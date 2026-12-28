@@ -16,7 +16,7 @@ export default function Home() {
 
   return (
     <div style={{ maxWidth: 1280, margin: "0 auto", padding: "24px 24px 64px" }}>
-      <div className="grid gap-6" style={{ gridTemplateColumns: "minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 0.9fr)" }}>
+      <div className="grid gap-6 home-columns">
         {/* ─── HERO PLAY CARD ─── */}
         <section className="tile-hero" style={{ padding: 32 }}>
           <p style={{ fontSize: 12, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--brand-green-600)", fontWeight: 700, marginBottom: 12 }}>
@@ -43,13 +43,13 @@ export default function Home() {
             </Link>
 
             {/* Time-control picks (chess.com pattern) */}
-            <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
+            <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
               {TIME_CONTROLS.map((tc) => (
                 <Link
                   key={tc.id}
                   href={`/play?tc=${tc.id}`}
                   className="tile"
-                  style={{ padding: "14px 16px", textAlign: "center" }}
+                  style={{ padding: "14px 6px", textAlign: "center" }}
                 >
                   <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 2 }}>
                     {tc.label}
@@ -67,7 +67,7 @@ export default function Home() {
             <p style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700, marginBottom: 12 }}>
               Featured opponents
             </p>
-            <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
+            <div className="grid gap-3 featured-bots">
               {featured.map((bot) => {
                 const persona = getPersona(bot.personaId);
                 if (!persona) return null;

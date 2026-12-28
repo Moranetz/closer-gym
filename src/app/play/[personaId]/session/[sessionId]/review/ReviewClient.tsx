@@ -275,6 +275,7 @@ export default function ReviewClient({
             return (
               <div
                 key={p.turnIndex}
+                className="review-row"
                 style={{
                   display: "grid",
                   gridTemplateColumns: "40px 1fr 120px 90px",
@@ -337,7 +338,7 @@ export default function ReviewClient({
       )}
 
       {/* ─── Scorecard rails ──────────────────────────────────────────── */}
-      <div className="grid gap-4 mb-8" style={{ gridTemplateColumns: "1fr 1fr" }}>
+      <div className="cols-stack grid gap-4 mb-8" style={{ gridTemplateColumns: "1fr 1fr" }}>
         <ScorePanel title="Techniques you used" items={sc.techniquesObservedDeployed.map(techName)} empty="None spotted." />
         <ScorePanel title="Planned but not used" items={sc.techniquesIntendedNotDeployed.map(techName)} empty="You used everything you planned." muted />
         <ScorePanel title="Used without planning to" items={sc.techniquesUnintentionalDeployed.map(techName)} empty="Nothing you hadn't planned." accent="warning" />
@@ -365,7 +366,7 @@ export default function ReviewClient({
       </div>
 
       {/* ─── Reference rail ────────────────────────────────────────────── */}
-      <div className="grid gap-4 mb-8" style={{ gridTemplateColumns: "1fr 1fr" }}>
+      <div className="cols-stack grid gap-4 mb-8" style={{ gridTemplateColumns: "1fr 1fr" }}>
         <div className="panel-rail" style={{ padding: 16 }}>
           <p style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--danger)", fontWeight: 700, marginBottom: 8 }}>
             What backfires with this buyer

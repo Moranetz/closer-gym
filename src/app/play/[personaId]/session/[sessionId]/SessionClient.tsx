@@ -309,6 +309,7 @@ export default function SessionClient({
   return (
     <div style={{ padding: "16px 16px 24px", maxWidth: 1380, margin: "0 auto" }}>
       <div
+        className="live-game"
         style={{
           display: "grid",
           gridTemplateColumns: `${LAYOUT.EVAL_BAR_WIDTH}px 1fr ${LAYOUT.RIGHT_RAIL_WIDTH}px`,

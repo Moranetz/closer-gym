@@ -39,7 +39,7 @@ export default function About() {
         <p style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700, marginBottom: 16 }}>
           Free vs Pro
         </p>
-        <div className="grid gap-3" style={{ gridTemplateColumns: "1fr 1fr" }}>
+        <div className="cols-stack grid gap-3" style={{ gridTemplateColumns: "1fr 1fr" }}>
           <div className="panel-rail" style={{ padding: 16, borderColor: "rgba(129,182,76,0.4)" }}>
             <p style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--brand-green-600)", fontWeight: 800, marginBottom: 10 }}>
               Free · no API key

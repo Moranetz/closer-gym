@@ -36,7 +36,7 @@ export default async function PlayPage({ searchParams }: PlayPageProps) {
       </p>
 
       {/* Time control selector — chess.com pattern */}
-      <div className="flex gap-2 mb-8">
+      <div className="flex flex-wrap gap-2 mb-8">
         {[
           { id: "bullet",    label: "Bullet · 5 min" },
           { id: "rapid",     label: "Rapid · 15 min" },
@@ -46,7 +46,7 @@ export default async function PlayPage({ searchParams }: PlayPageProps) {
             key={opt.id}
             href={`/play?tc=${opt.id}`}
             className={`btn ${tc === opt.id ? "btn-primary" : "btn-secondary"}`}
-            style={{ height: 36 }}
+            style={{ height: 36, whiteSpace: "nowrap" }}
           >
             {opt.label}
           </Link>

@@ -75,7 +75,7 @@ export default async function LessonDetail({ params }: Params) {
         )}
       </div>
 
-      <div className="grid gap-3 mb-6" style={{ gridTemplateColumns: "1fr 1fr" }}>
+      <div className="cols-stack grid gap-3 mb-6" style={{ gridTemplateColumns: "1fr 1fr" }}>
         <div className="tile" style={{ padding: 14 }}>
           <p style={{ fontSize: 11, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700, marginBottom: 6 }}>
             Primary failure mode

@@ -59,14 +59,14 @@ export default async function PlaySetup({ params, searchParams }: Params) {
           {bot.oneLineTagline}
         </p>
 
-        <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(3, 1fr)", marginBottom: 4 }}>
+        <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))", marginBottom: 4 }}>
           <Stat label="Persuasion-knowledge" value={persona.persuasionKnowledge} />
           <Stat label="Valence" value={`${persona.valence >= 0 ? "+" : ""}${persona.valence} / ±3`} />
           <Stat label="Readability" value={persona.readability} />
         </div>
       </div>
 
-      <div className="grid gap-4" style={{ gridTemplateColumns: "1fr 1fr", marginBottom: 24 }}>
+      <div className="cols-stack grid gap-4" style={{ gridTemplateColumns: "1fr 1fr", marginBottom: 24 }}>
         <div className="tile" style={{ padding: 16 }}>
           <p style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700, marginBottom: 8 }}>
             Time control
@@ -99,7 +99,7 @@ export default async function PlaySetup({ params, searchParams }: Params) {
         </ul>
       </div>
 
-      <div className="grid gap-4" style={{ gridTemplateColumns: "1fr 1fr", marginBottom: 32 }}>
+      <div className="cols-stack grid gap-4" style={{ gridTemplateColumns: "1fr 1fr", marginBottom: 32 }}>
         <div className="tile" style={{ padding: 16, borderColor: "rgba(164,38,44,0.4)" }}>
           <p style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--danger)", fontWeight: 700, marginBottom: 8 }}>
             Contraindicated · don&apos;t use
