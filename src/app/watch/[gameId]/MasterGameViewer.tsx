@@ -203,7 +203,7 @@ export default function MasterGameViewer({ game }: Props) {
             })}
           </div>
           <div style={{ padding: 10, borderTop: "1px solid var(--border)", fontSize: 11, color: "var(--text-muted)", lineHeight: 1.5 }}>
-            Eval values computed by the same heuristic engine as live games. Hand-tuned against Atlas literature.
+            Scores set by hand to show how each move lands. Live games are scored by a separate engine.
           </div>
         </div>
       </div>

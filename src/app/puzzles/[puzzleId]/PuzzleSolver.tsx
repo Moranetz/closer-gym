@@ -37,7 +37,7 @@ export default function PuzzleSolver({ puzzle, isDaily }: Props) {
   const [didTimeOut, setDidTimeOut] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(TIMER_SEC);
-  const [ratingChange, setRatingChange] = useState<{ delta: number; newRating: number; newStreak: number } | null>(null);
+  const [ratingChange, setRatingChange] = useState<{ delta: number; newRating: number; newStreak: number; rated: boolean } | null>(null);
   const [transcriptOpen, setTranscriptOpen] = useState(false);
   const startedAt = useRef(Date.now());
   const transcript = puzzle.transcriptId ? getTranscript(puzzle.transcriptId) : undefined;
@@ -81,6 +81,7 @@ export default function PuzzleSolver({ puzzle, isDaily }: Props) {
       delta: result.ratingDelta,
       newRating: result.newRating.rating,
       newStreak: result.newStreak,
+      rated: result.rated,
     });
     setRevealed(true);
   }
@@ -273,10 +274,10 @@ export default function PuzzleSolver({ puzzle, isDaily }: Props) {
               {correct ? "✓ Solved" : timedOut ? "⏱ Time" : "✗ Missed"}
             </div>
             <div className="tabular" style={{ fontSize: 16, fontWeight: 700, color: ratingChange.delta >= 0 ? "var(--brand-green-600)" : "var(--danger)" }}>
-              {ratingChange.delta >= 0 ? "+" : ""}{ratingChange.delta.toFixed(0)} ELO
+              {ratingChange.rated ? `${ratingChange.delta >= 0 ? "+" : ""}${ratingChange.delta.toFixed(0)} ELO` : "Only your first try is rated"}
             </div>
             <div style={{ fontSize: 13, color: "var(--text-muted)" }} className="tabular">
-              New puzzle rating: <strong style={{ color: "var(--text-primary)" }}>{ratingChange.newRating.toFixed(0)}</strong>{" "}
+              {ratingChange.rated ? "New puzzle rating" : "Puzzle rating"}: <strong style={{ color: "var(--text-primary)" }}>{ratingChange.newRating.toFixed(0)}</strong>{" "}
               <span className={`title-badge ${titleForRating(ratingChange.newRating).tier}`} style={{ marginLeft: 6 }}>{titleForRating(ratingChange.newRating).label.replace(" Closer", "")}</span>
             </div>
             {isDaily && (

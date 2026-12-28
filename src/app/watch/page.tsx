@@ -11,7 +11,7 @@ export default function Watch() {
         </p>
       </div>
       <p style={{ fontSize: 14, color: "var(--text-secondary)", marginBottom: 32, maxWidth: 720, lineHeight: 1.55 }}>
-        Hand-authored games in the style of Voss, Klaff, Belfort, Cardone, and Burg. Each game is a real position you can step through move-by-move. Eval values come from the same heuristic engine that scores your live games and puzzles. Annotations explain why each move worked — or, in the Cardone game, why it didn&apos;t.
+        Hand-authored games in the style of Voss, Klaff, Belfort, Cardone, and Burg. Each game is a real position you can step through move-by-move. Scores were set by hand. Annotations explain why each move worked — or, in the Cardone game, why it didn&apos;t.
       </p>
 
       <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>

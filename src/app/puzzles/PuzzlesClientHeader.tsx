@@ -13,7 +13,7 @@ export default function PuzzlesClientHeader() {
       rating: state.rating.rating,
       streak: state.currentStreak,
       longest: state.longestStreak,
-      solved: state.solves.filter((s) => s.correct).length,
+      solved: new Set(state.solves.filter((s) => s.correct).map((s) => s.puzzleId)).size,
     });
   }, []);
 

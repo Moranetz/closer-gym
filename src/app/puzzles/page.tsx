@@ -3,6 +3,9 @@ import { PUZZLES, dailyPuzzleId } from "@/lib/puzzle-library";
 import { THEME_LABELS, THEME_COLORS, difficultyTier, type PuzzleTheme } from "@/lib/puzzles";
 import PuzzlesClientHeader from "./PuzzlesClientHeader";
 
+// Built on each visit, so the daily puzzle is today's.
+export const dynamic = "force-dynamic";
+
 export default function PuzzlesIndex() {
   const todayId = dailyPuzzleId();
   const daily = PUZZLES.find((p) => p.id === todayId)!;

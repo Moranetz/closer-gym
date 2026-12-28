@@ -1,9 +1,13 @@
 import Link from "next/link";
+import HomeRatings from "./HomeRatings";
 import { BOTS } from "@/lib/persona-elo";
 import { titleForRating, TIME_CONTROLS } from "@/lib/tokens";
 import { getPersona } from "@/lib/personas";
 import { dailyPuzzleId, getPuzzle } from "@/lib/puzzle-library";
 import { THEME_LABELS, THEME_COLORS } from "@/lib/puzzles";
+
+// Built on each visit, so the daily puzzle is today's.
+export const dynamic = "force-dynamic";
 
 export default function Home() {
   const featured = [
@@ -141,7 +145,7 @@ export default function Home() {
               Voss · Klaff · Belfort
             </h3>
             <p style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 14, lineHeight: 1.4 }}>
-              Annotated transcripts. Click any move for engine eval.
+              Annotated transcripts. Scores are set by hand; click any move to see why.
             </p>
             <Link href="/watch" className="btn btn-secondary" style={{ width: "100%" }}>
               Watch
@@ -155,23 +159,7 @@ export default function Home() {
             <p style={{ fontSize: 11, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-muted)", fontWeight: 700, marginBottom: 12 }}>
               Your rating
             </p>
-            <div className="flex items-baseline gap-2 mb-1">
-              <div style={{ fontSize: 36, fontWeight: 800, letterSpacing: "-0.02em" }} className="tabular">1200</div>
-              <span className="title-badge low">Patzer</span>
-            </div>
-            <p style={{ fontSize: 11, color: "var(--text-faint)" }} className="tabular">
-              Provisional · play 5 rated games to confirm
-            </p>
-            <div style={{ marginTop: 16, paddingTop: 12, borderTop: "1px solid var(--border)" }}>
-              <div className="flex justify-between mb-2" style={{ fontSize: 12 }}>
-                <span style={{ color: "var(--text-muted)" }}>Puzzle rating</span>
-                <span className="tabular" style={{ fontWeight: 600 }}>1200</span>
-              </div>
-              <div className="flex justify-between" style={{ fontSize: 12 }}>
-                <span style={{ color: "var(--text-muted)" }}>Analysis rating</span>
-                <span className="tabular" style={{ fontWeight: 600 }}>—</span>
-              </div>
-            </div>
+            <HomeRatings />
           </div>
 
           <div className="panel-rail" style={{ padding: 16 }}>

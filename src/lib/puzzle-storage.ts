@@ -65,16 +65,19 @@ export function recordSolve(opts: {
   newRating: GlickoState;
   ratingDelta: number;
   newStreak: number;
+  rated: boolean;
 } {
   const state = getPuzzleState();
   const correct = opts.pickedIndex === opts.bestIndex;
-  const score: 0 | 0.5 | 1 = correct ? 1 : opts.pickedEval > 0 ? 0.5 : 0;
+  const score: 0 | 0.5 | 1 = correct ? 1 : opts.pickedIndex >= 0 && opts.pickedEval > 0 ? 0.5 : 0;
   const opponent: GlickoState = {
     rating: opts.puzzleDifficulty,
     rd: INITIAL_RD * 0.4,
     volatility: INITIAL_VOLATILITY,
   };
-  const { state: newRating, delta } = applyMatch(state.rating, opponent, score);
+  // Only the first try is rated. After that the answer has been seen.
+  const seen = state.solves.some((s) => s.puzzleId === opts.puzzleId);
+  const { state: newRating, delta } = seen ? { state: state.rating, delta: 0 } : applyMatch(state.rating, opponent, score);
 
   let currentStreak = state.currentStreak;
   let longestStreak = state.longestStreak;
@@ -121,7 +124,7 @@ export function recordSolve(opts: {
     lastDailyDate,
   };
   savePuzzleState(next);
-  return { newRating, ratingDelta: delta, newStreak: currentStreak };
+  return { newRating, ratingDelta: delta, newStreak: currentStreak, rated: !seen };
 }
 
 function yesterdayKey(todayKey: string): string {

@@ -39,3 +39,12 @@ test('a first wrong answer still ends it', () => {
   streakAfter(1);
   assert.equal(recordSolve({ puzzleId: 'p', pickedIndex: 1, bestIndex: 0, pickedEval: 0, puzzleDifficulty: 1500, timeRemainingSec: 1, isDaily: true, todayKey: daysAgo(0) }).newStreak, 0);
 });
+test('running out the clock never gains rating, and only the first try is rated', () => {
+  const play = (puzzleId, pickedIndex) => recordSolve({ puzzleId, pickedIndex, bestIndex: 0, pickedEval: 0.8, puzzleDifficulty: 1500, timeRemainingSec: 0 });
+  saved = null;
+  assert.ok(play('slow', -1).ratingDelta < 0);
+  assert.ok(play('new', 0).ratingDelta > 0);
+  const before = getPuzzleState().rating.rating;
+  assert.deepEqual([play('new', 0), play('slow', 0)].map((r) => [r.ratingDelta, r.rated]), [[0, false], [0, false]]);
+  assert.equal(getPuzzleState().rating.rating, before);
+});
