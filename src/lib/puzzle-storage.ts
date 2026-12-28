@@ -95,7 +95,8 @@ export function recordSolve(opts: {
         solvedDailyDates = [...solvedDailyDates, opts.todayKey];
       }
       lastDailyDate = opts.todayKey;
-    } else {
+    } else if (lastDailyDate !== opts.todayKey) {
+      // Trying another answer after solving today's can't undo it.
       currentStreak = 0;
     }
   }
